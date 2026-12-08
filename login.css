@@ -1,0 +1,43 @@
+/* --- 3D + TRANSITION UPGRADE FOR XENITH HOME --- */
+.hero-3d{perspective:1200px; display:flex; justify-content:center; align-items:center; min-height:420px}
+.scene{width:340px; height:220px; position:relative; transform-style:preserve-3d; transition:transform .3s ease}
+.bank-card-3d{
+  width:340px; height:210px; border-radius:24px; padding:22px;
+  background:linear-gradient(135deg,#0fa958 0%,#12b76a 40%,#2563eb 100%);
+  color:white; position:relative; overflow:hidden;
+  box-shadow:0 30px 60px rgba(15,169,88,.35);
+  transform-style:preserve-3d;
+  transform:rotateY(-18deg) rotateX(10deg);
+  animation:floatCard 4s ease-in-out infinite;
+}
+.bank-card-3d::after{
+  content:""; position:absolute; width:220px; height:220px;
+  background:radial-gradient(circle, rgba(255,255,255,.35), transparent 70%);
+  right:-60px; top:-80px; border-radius:50%;
+}
+.chip{width:48px; height:34px; background:#ffcf3f; border-radius:8px; margin:14px 0}
+.card-num{font-size:22px; letter-spacing:3px; font-weight:700; margin-top:8px}
+.card-bottom{display:flex; justify-content:space-between; margin-top:28px; font-size:13px; letter-spacing:1px}
+.logo-card{font-size:20px; font-weight:800}
+.coin{position:absolute; width:56px; height:56px; background:#ff7a1a; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 10px 20px rgba(0,0,0,.2); animation:floatCoin 3s ease-in-out infinite}
+.coin.c1{left:-20px; top:20px}
+.coin.c2{right:-10px; bottom:10px; animation-delay:.8s; background:#2563eb}
+@keyframes floatCard{0%,100%{transform:rotateY(-18deg) rotateX(10deg) translateY(0)}50%{transform:rotateY(-14deg) rotateX(8deg) translateY(-10px)}}
+@keyframes floatCoin{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(10deg)}}
+
+/* Page Transitions */
+.reveal{opacity:0; transform:translateY(30px); transition:all .8s ease}
+.reveal.show{opacity:1; transform:translateY(0)}
+.reveal-left{opacity:0; transform:translateX(-40px); transition:all .8s ease}
+.reveal-left.show{opacity:1; transform:translateX(0)}
+.reveal-scale{opacity:0; transform:scale(.92); transition:all .7s ease}
+.reveal-scale.show{opacity:1; transform:scale(1)}
+
+.stats{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; max-width:1100px; margin:10px auto; padding:0 24px}
+.stat-card{text-align:center}
+.stat-card b{font-size:28px; color:var(--green-dark)}
+.how{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; max-width:1100px; margin:auto; padding:20px 24px}
+.step-num{width:42px; height:42px; background:var(--green); color:var(--green-dark); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px}
+footer{background:#0f1e1a; color:white; padding:30px 24px; text-align:center; margin-top:30px; border-radius:24px 24px 0 0}
+footer a{color:#a8e6bf; text-decoration:none; margin:0 10px; font-size:14px}
+@media(max-width:800px){.stats,.how{grid-template-columns:1fr} .scene{transform:scale(.9)}}
