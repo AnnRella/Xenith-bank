@@ -436,6 +436,133 @@ html[data-theme="dark"] .button-quiet:hover,
 html[data-theme="dark"] .theme-toggle:hover { background: #20364a; }
 html[data-theme="dark"] .toast { border-color: #325444; color: #c9efda; background: #183629; }
 
+/* Purple theme */
+:root {
+  --green: #ede9fe;
+  --coral: #8b5cf6;
+  --dark: #4c1d95;
+  --shadow: 0 16px 46px rgba(76, 29, 149, .10);
+}
+
+body { background: #f8f7fc; }
+.prototype-bar { background: #2e1065; }
+.prototype-bar > span { background: #a78bfa; }
+.prototype-bar b { color: #c4b5fd; }
+.brand-mark { color: #ede9fe; background: #4c1d95; }
+.brand-suffix { color: #7c7287; }
+.button-dark { background: var(--dark); box-shadow: 0 5px 13px rgba(76,29,149,.16); }
+.button-dark:hover { background: #5b21b6; }
+.button-coral { color: #fff; background: var(--coral); box-shadow: 0 6px 17px rgba(139,92,246,.22); }
+.button-coral:hover { background: #7c3aed; }
+.button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible { outline-color: rgba(124,58,237,.35); }
+.eyebrow { color: #7c3aed; }
+.hero h1 em,
+.section-heading h2 em { color: #7c3aed; }
+.hero-copy .eyebrow i { background: #8b5cf6; }
+.hero-promise > span { color: #6d28d9; background: #ede9fe; }
+.hero-promise b,
+.hero-actions > a span { color: #5b21b6; }
+.visual-orbit { background: radial-gradient(ellipse,#ede9fe 0%,rgba(237,233,254,.72) 45%,transparent 72%); }
+.bank-card { background: linear-gradient(137deg,#2e1065,#4c1d95 65%,#7c3aed); box-shadow: 0 28px 55px rgba(76,29,149,.24); }
+.bank-card-top i { color: #4c1d95; background: #ddd6fe; }
+.bank-card-bottom b { color: #ddd6fe; }
+.float-note > i { color: #6d28d9; background: #ede9fe; }
+.note-two > i { color: #7c3aed; background: #ede9fe; }
+.principles i { background: #8b5cf6; }
+.feature-green { background: #4c1d95; }
+.feature-peach { background: #ede9fe; }
+.feature-lilac { background: #e6e0f5; }
+.feature-icon { color: #5b21b6; background: #ddd6fe; }
+.feature-peach .feature-icon { color: #6d28d9; background: #fff; }
+.feature-lilac .feature-icon { color: #5b21b6; background: rgba(255,255,255,.72); }
+.how-section { background: #f1eef9; }
+.steps article > span { color: #7c3aed; }
+.footer { background: #f3f0fa; }
+.footer a:hover,
+.site-header nav a:hover { color: #7c3aed; }
+.login-art { background: #4c1d95; }
+.login-symbol { color: #5b21b6; background: #ede9fe; }
+.auth-mode-tabs button[aria-selected="true"] { color: #4c1d95; }
+.profile-form input:focus,
+.form-field > input:focus,
+.amount-input:focus-within { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+.legacy-import button,
+.receipt-link,
+.pin-link,
+.detail-link { color: #6d28d9; }
+.legacy-import button:hover,
+.receipt-link:hover,
+.pin-link:hover,
+.detail-link:hover { color: #4c1d95; }
+.side-link.active { color: #5b21b6; background: #ede9fe; }
+.side-link i { color: #7c3aed; }
+.help-card > span,
+.login-symbol,
+.account-row > i,
+.chart-icon,
+.empty-state > span,
+.move-icon,
+.action-row > i,
+.dialog-icon { color: #6d28d9; background: #ede9fe; }
+.account-row > i.purple { color: #5b21b6; background: #ddd6fe; }
+.balance-card { background: linear-gradient(135deg,#2e1065,#5b21b6); }
+.balance-head p span,
+.balance-foot > span i { color: #ddd6fe; }
+.balance-foot > span i { background: #c4b5fd; }
+.balance-head > b { color: #ede9fe; background: rgba(237,233,254,.12); }
+.balance-foot svg path { stroke: #c4b5fd; }
+.chart-legend span:first-child { color: #8b5cf6; }
+.chart-legend span:last-child { color: #c084fc; }
+.transaction-status { color: #5b21b6; background: #ede9fe; }
+.transaction-status::before { background: #8b5cf6; }
+.transaction-icon { color: #6d28d9; background: #ede9fe; }
+.dashboard-footer button,
+.dashboard-link { color: #6d28d9; }
+.recipient-summary { border-color: #ddd6fe; background: #faf9ff; }
+.lookup-status.success { color: #6d28d9; }
+.bank-card-3d { background: linear-gradient(135deg,#4c1d95 0%,#7c3aed 55%,#a78bfa 100%); box-shadow: 0 30px 60px rgba(76,29,149,.35); }
+.step-num { background: #ede9fe; color: #5b21b6; }
+footer { background: #2e1065; }
+footer a { color: #ddd6fe; }
+
+html[data-theme="dark"] {
+  --green: #312e81;
+  --coral: #a78bfa;
+  --dark: #6d28d9;
+  --line: #3b2b5f;
+  --shadow: 0 16px 46px rgba(0,0,0,.24);
+  background: #160f24;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .dashboard-screen { background: #160f24; }
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .login-screen,
+html[data-theme="dark"] .login-header,
+html[data-theme="dark"] .login-content,
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .dashboard-header { border-color: #3b2b5f; background: #211736; }
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .accounts-card { border-color: #3b2b5f; background: #241939; }
+html[data-theme="dark"] .brand-mark { color: #ede9fe; background: #6d28d9; }
+html[data-theme="dark"] .hero h1 em,
+html[data-theme="dark"] .section-heading h2 em { color: #c4b5fd; }
+html[data-theme="dark"] .how-section,
+html[data-theme="dark"] .footer { border-color: #3b2b5f; background: #1d142d; }
+html[data-theme="dark"] .feature-lilac { background: #30244a; }
+html[data-theme="dark"] .feature-peach { background: #2a2140; }
+html[data-theme="dark"] .login-symbol,
+html[data-theme="dark"] .account-row > i,
+html[data-theme="dark"] .account-row > i.purple,
+html[data-theme="dark"] .chart-icon,
+html[data-theme="dark"] .empty-state > span,
+html[data-theme="dark"] .move-icon,
+html[data-theme="dark"] .action-row > i,
+html[data-theme="dark"] .dialog-icon { color: #c4b5fd; background: #352454; }
+
 @media (max-width: 980px) {
   .page-width { width: min(100% - 44px,760px); }
   .site-header { padding-right: 22px; padding-left: 22px; }
@@ -808,3 +935,111 @@ html[data-theme="dark"] .receipt-status { color: #c9efda; background: #183629; }
   #receipt-dialog .review-actions { display: none !important; }
   #receipt-dialog::backdrop { display: none; }
 }
+
+.admin-screen { min-height: 100vh; padding: 0 32px 22px; background: #f3f7fa; }
+.admin-header { display: flex; max-width: 1240px; height: 70px; align-items: center; justify-content: space-between; margin: auto; border-bottom: 1px solid #e3eaf0; }
+.admin-badge { padding: 7px 10px; border-radius: 20px; color: #5b21b6; background: #ede9fe; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.admin-access { width: min(440px,100%); margin: 70px auto 35px; padding: 30px; }
+.admin-access h1, .admin-heading h1 { margin: 8px 0; font-size: 26px; letter-spacing: -.05em; }
+.admin-access > p, .admin-heading p, .admin-detail-heading p { color: #748394; font-size: 12px; line-height: 1.6; }
+.admin-form { display: grid; gap: 9px; margin-top: 20px; }
+.admin-form label, .admin-pin-form > label { color: #56675b; font-size: 12px; font-weight: 700; }
+.admin-form input, .admin-pin-entry input { width: 100%; height: 42px; padding: 0 11px; border: 1px solid #dfe7ed; border-radius: 7px; color: #172a3d; background: #fff; }
+.admin-note { margin: 4px 0; color: #748394; font-size: 11px; line-height: 1.6; }
+.admin-dashboard { width: min(1400px,100%); margin: 34px auto 0; }
+.admin-heading, .admin-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+.admin-heading h1, .admin-detail-heading h2 { margin: 6px 0; }
+.admin-heading p, .admin-detail-heading p { margin: 0; }
+.admin-customer-panel, .admin-detail { padding: 16px; }
+.admin-table-wrap { width: 100%; overflow-x: auto; }
+.admin-table-wrap table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+.admin-table-wrap th { height: 36px; border-bottom: 1px solid #e8ede8; color: #89958d; font-size: 9px; letter-spacing: .07em; }
+.admin-table-wrap td { height: 43px; border-bottom: 1px solid #eff2ef; color: #405048; font-size: 11px; }
+.admin-view-button { padding: 7px 10px; border: 1px solid #d9e3eb; border-radius: 6px; color: #4c1d95; background: #fff; font-size: 10px; font-weight: 700; }
+.admin-view-button:hover { background: #f4f0ff; }
+.admin-empty { padding: 20px; color: #748394; font-size: 12px; text-align: center; }
+.admin-detail { margin-top: 18px; scroll-margin-top: 20px; }
+.admin-pin-form { display: grid; max-width: 420px; gap: 8px; padding: 16px 0; }
+.admin-pin-entry { display: flex; align-items: center; gap: 7px; }
+.admin-pin-entry .pin-visibility { border: 1px solid #e2e9e2; }
+.admin-transaction-results { margin-top: 17px; }
+.admin-transaction-results h3 { margin: 0 0 8px; }
+.admin-footer { margin: 24px auto 0; color: #89958d; font-size: 10px; text-align: center; }
+html[data-theme="dark"] .admin-screen { color: #e4edf4; background: #0e1927; }
+html[data-theme="dark"] .admin-header { border-color: #293a4c; }
+html[data-theme="dark"] .admin-access,
+html[data-theme="dark"] .admin-customer-panel,
+html[data-theme="dark"] .admin-detail { border-color: #293a4c; background: #142337; }
+html[data-theme="dark"] .admin-access > p,
+html[data-theme="dark"] .admin-heading p,
+html[data-theme="dark"] .admin-detail-heading p,
+html[data-theme="dark"] .admin-note,
+html[data-theme="dark"] .admin-footer { color: #a7b6c4; }
+html[data-theme="dark"] .admin-form label,
+html[data-theme="dark"] .admin-pin-form > label { color: #c4d2de; }
+html[data-theme="dark"] .admin-form input,
+html[data-theme="dark"] .admin-pin-entry input { border-color: #35485a; color: #e4edf4; background: #1a2c40; }
+html[data-theme="dark"] .admin-table-wrap th { border-color: #35485a; color: #a7b6c4; }
+html[data-theme="dark"] .admin-table-wrap td { border-color: #293a4c; color: #d7e4ed; }
+html[data-theme="dark"] .admin-view-button { border-color: #50697d; color: #c9b8ff; background: #1a2c40; }
+html[data-theme="dark"] .admin-empty { color: #a7b6c4; }
+@media (max-width: 760px) {
+  .admin-screen { padding-right: 14px; padding-left: 14px; }
+  .admin-access { margin-top: 36px; padding: 22px; }
+  .admin-heading, .admin-detail-heading { align-items: flex-start; flex-direction: column; }
+  .admin-heading > button, .admin-detail-heading > button { align-self: flex-start; }
+}
+
+/* Final purple palette overrides */
+:root {
+  --green: #ede9fe;
+  --coral: #8b5cf6;
+  --dark: #4c1d95;
+}
+.prototype-bar,
+.login-art,
+.balance-card,
+.feature-green,
+.bank-card,
+.bank-card-3d,
+footer { background: linear-gradient(135deg,#2e1065,#5b21b6 70%,#7c3aed) !important; }
+.brand-mark,
+.side-link.active,
+.login-symbol,
+.account-row > i,
+.chart-icon,
+.empty-state > span,
+.move-icon,
+.action-row > i,
+.dialog-icon,
+.transaction-status,
+.transaction-icon,
+.step-num { background: #ede9fe !important; color: #5b21b6 !important; }
+.button-dark { background: #4c1d95 !important; }
+.button-dark:hover { background: #5b21b6 !important; }
+.button-coral { color: #fff !important; background: #8b5cf6 !important; }
+.button-coral:hover { background: #7c3aed !important; }
+.hero h1 em,
+.section-heading h2 em,
+.eyebrow,
+.steps article > span,
+.footer a,
+.footer a:hover,
+.site-header nav a:hover,
+.legacy-import button,
+.receipt-link,
+.pin-link,
+.detail-link,
+.dashboard-footer button { color: #7c3aed !important; }
+.how-section { background: #f1eef9 !important; }
+.feature-peach { background: #ede9fe !important; }
+.feature-lilac { background: #e6e0f5 !important; }
+.chart-bars .deposit-bar { background: #8b5cf6 !important; }
+.chart-bars .transfer-bar { background: #c084fc !important; }
+.chart-legend span:first-child { color: #8b5cf6 !important; }
+.chart-legend span:last-child { color: #c084fc !important; }
+html[data-theme="dark"] .prototype-bar,
+html[data-theme="dark"] .login-art,
+html[data-theme="dark"] .balance-card,
+html[data-theme="dark"] .feature-green,
+html[data-theme="dark"] footer { background: linear-gradient(135deg,#2e1065,#5b21b6) !important; }

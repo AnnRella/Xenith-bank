@@ -1,4 +1,3 @@
-const PROFILE_STORAGE_KEY = "xenith-profiles-v1";
 const LAST_PROFILE_IDENTIFIER_KEY = "xenith-active-profile-v1";
 const THEME_STORAGE_KEY = "xenith-theme-v1";
 const MAX_BALANCE_CENTS = 1_000_000_000_000;
@@ -7,6 +6,7 @@ const PREVIEW_BANK_NAME = "Xenith";
 const screens = {
   home: document.querySelector("#home-screen"),
   login: document.querySelector("#login-screen"),
+  admin: document.querySelector("#admin-screen"),
   dashboard: document.querySelector("#dashboard-screen"),
 };
 const actionDialog = document.querySelector("#action-dialog");
@@ -24,6 +24,8 @@ let pendingAction = null;
 let balanceHidden = false;
 let toastTimer;
 let lookupRequest = 0;
+let adminCustomers = [];
+let selectedAdminCustomer = null;
 
 class ApiError extends Error {
   constructor(message, status) {
@@ -42,7 +44,7 @@ async function apiRequest(path, options = {}) {
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch (error) {
-    throw new ApiError("The Python server is not available. Run `python main.py` and open http://127.0.0.1:8000.", 0);
+    throw new ApiError("Xenith could not reach its account service. Start it with Start Xenith.bat in the project folder.", 0);
   }
 
   let result = {};
@@ -127,12 +129,14 @@ function resetPinVisibility(container) {
   container.querySelectorAll("[data-pin-toggle]").forEach((button) => {
     const input = document.getElementById(button.getAttribute("aria-controls"));
     const label = button.dataset.pinLabel
-      || button.getAttribute("aria-label").replace(/^(Show|Hide) /, "");
+      || (button.getAttribute("aria-label") || "Show PIN").replace(/^(Show|Hide) /, "");
+    if (!input) return;
     button.dataset.pinLabel = label;
     input.type = "password";
     button.classList.remove("is-visible");
     button.setAttribute("aria-label", `Show ${label}`);
     button.setAttribute("aria-pressed", "false");
+    if (!button.querySelector("svg")) button.textContent = "Show";
   });
 }
 
@@ -153,6 +157,161 @@ function showScreen(name) {
     document.querySelector("#account-page").hidden = true;
     document.querySelector("#page-title").textContent = "Overview";
     renderDashboard();
+  }
+}
+
+function formatAdminDate(value, dateOnly = false) {
+  if (!value) return "Not provided";
+  const date = new Date(dateOnly ? `${value}T12:00:00` : value);
+  if (Number.isNaN(date.getTime())) return "Not provided";
+  return new Intl.DateTimeFormat("en-NG", dateOnly
+    ? { day: "numeric", month: "short", year: "numeric" }
+    : { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+function showAdminAccess(status) {
+  const setupRequired = status.setupRequired;
+  const setupEnabled = status.setupEnabled !== false;
+  document.querySelector("#admin-access").hidden = false;
+  document.querySelector("#admin-dashboard").hidden = true;
+  document.querySelector("#admin-setup-form").hidden = !setupRequired || !setupEnabled;
+  document.querySelector("#admin-login-form").hidden = setupRequired;
+  document.querySelector("#admin-setup-token-field").hidden = !status.setupTokenRequired;
+  document.querySelector("#admin-setup-token").required = status.setupTokenRequired && setupEnabled;
+  document.querySelector("#admin-login-password").minLength = status.setupTokenRequired ? 12 : 1;
+  document.querySelector("#admin-access-title").textContent = setupRequired
+    ? "Create the administrator account"
+    : "Administrator access";
+  document.querySelector("#admin-access-description").textContent = setupRequired
+    ? setupEnabled
+      ? "Set a strong password for the one-time administrator account."
+      : "Remote admin setup is not configured. Set XENITH_ADMIN_SETUP_TOKEN on the backend first."
+    : "Enter the administrator password to view registered customers.";
+}
+
+async function loadAdminPage() {
+  try {
+    const status = await apiRequest("/api/admin/status");
+    if (status.setupRequired) {
+      showAdminAccess(status);
+      return;
+    }
+    try {
+      const result = await apiRequest("/api/admin/customers");
+      document.querySelector("#admin-access").hidden = true;
+      document.querySelector("#admin-dashboard").hidden = false;
+      adminCustomers = result.customers;
+      renderAdminCustomers();
+    } catch (error) {
+      if (error.status === 401) {
+        showAdminAccess({ setupRequired: false, setupTokenRequired: false, setupEnabled: true });
+      } else {
+        throw error;
+      }
+    }
+  } catch (error) {
+    showAdminAccess({ setupRequired: false, setupTokenRequired: false, setupEnabled: true });
+    document.querySelector("#admin-access-description").textContent = error.message;
+  }
+}
+
+function renderAdminCustomers() {
+  const body = document.querySelector("#admin-customers");
+  body.replaceChildren();
+  adminCustomers.forEach((customer) => {
+    const row = document.createElement("tr");
+    [
+      customer.name,
+      customer.email || "Not provided",
+      customer.phone || "Not provided",
+      formatAdminDate(customer.dateOfBirth, true),
+      customer.accountNumber,
+      formatMoney(customer.balanceCents),
+      formatAdminDate(customer.createdAt),
+    ].forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    });
+    const actionCell = document.createElement("td");
+    const button = document.createElement("button");
+    button.className = "admin-view-button";
+    button.type = "button";
+    button.textContent = "Transactions";
+    button.addEventListener("click", () => selectAdminCustomer(customer));
+    actionCell.append(button);
+    row.append(actionCell);
+    body.append(row);
+  });
+  document.querySelector("#admin-empty").hidden = adminCustomers.length > 0;
+}
+
+function selectAdminCustomer(customer) {
+  selectedAdminCustomer = customer;
+  document.querySelector("#admin-customer-detail").hidden = false;
+  document.querySelector("#admin-customer-name").textContent = customer.name;
+  document.querySelector("#admin-customer-account").textContent =
+    `Account ${customer.accountNumber} · ${customer.email || customer.phone || "No contact details"}`;
+  document.querySelector("#admin-customer-pin-form").reset();
+  resetPinVisibility(document.querySelector("#admin-customer-pin-form"));
+  document.querySelector("#admin-customer-pin-error").hidden = true;
+  document.querySelector("#admin-transaction-results").hidden = true;
+  document.querySelector("#admin-customer-pin").focus();
+  document.querySelector("#admin-customer-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderAdminTransactions(transactions) {
+  const body = document.querySelector("#admin-transactions");
+  body.replaceChildren();
+  transactions.forEach((transaction) => {
+    const row = document.createElement("tr");
+    [
+      transaction.type === "deposit" ? "Money in" : "Money out",
+      `${transaction.name}${transaction.note ? ` · ${transaction.note}` : ""}`,
+      formatAdminDate(transaction.date),
+      transaction.reference || "—",
+      `${transaction.type === "deposit" ? "+" : "−"}${formatMoney(transaction.cents)}`,
+    ].forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    });
+    body.append(row);
+  });
+  document.querySelector("#admin-transactions-empty").hidden = transactions.length > 0;
+  document.querySelector("#admin-transaction-results").hidden = false;
+}
+
+async function submitAdminAuthentication(event, isSetup) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const error = document.querySelector(isSetup ? "#admin-setup-error" : "#admin-login-error");
+  const passwordInput = document.querySelector(isSetup ? "#admin-setup-password" : "#admin-login-password");
+  const password = passwordInput.value;
+  error.hidden = true;
+  if (isSetup && password !== document.querySelector("#admin-setup-confirm").value) {
+    error.textContent = "The admin passwords do not match.";
+    error.hidden = false;
+    document.querySelector("#admin-setup-confirm").focus();
+    return;
+  }
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const body = { password };
+    if (isSetup) body.setupToken = document.querySelector("#admin-setup-token").value || null;
+    await apiRequest(isSetup ? "/api/admin/setup" : "/api/admin/login", {
+      method: "POST",
+      body,
+    });
+    form.reset();
+    await loadAdminPage();
+  } catch (authError) {
+    error.textContent = authError.message;
+    error.hidden = false;
+    if (isSetup && authError.status === 409) await loadAdminPage();
+  } finally {
+    submitButton.disabled = false;
   }
 }
 
@@ -377,7 +536,7 @@ function renderTransactions() {
     empty.querySelector("p").textContent = "Try another search or activity filter.";
   } else {
     empty.querySelector("b").textContent = "No transactions yet";
-    empty.querySelector("p").textContent = "Your balance starts at ₦0.00. Activity appears here when you add preview funds or make a simulated transfer.";
+    empty.querySelector("p").textContent = "Your balance starts at ₦2,000,000.00. Activity appears here when you add preview funds or make a simulated transfer.";
   }
 }
 
@@ -489,8 +648,7 @@ async function restoreSession() {
     const warning = document.querySelector("#backend-warning");
     warning.hidden = false;
     document.querySelector("#backend-warning-text").textContent =
-      "Start the Python server with `python main.py`, then open http://127.0.0.1:8000. Export any older browser-only profiles before switching.";
-    document.querySelector("#export-local-data").hidden = false;
+      "Open Start Xenith.bat in this folder to start the account service and open the website.";
     return;
   }
   try {
@@ -502,7 +660,14 @@ async function restoreSession() {
       renderDashboard();
     }
   } catch (error) {
-    if (error.status !== 401) showToast(error.message);
+    if (error.status === 0) {
+      const warning = document.querySelector("#backend-warning");
+      warning.hidden = false;
+      document.querySelector("#backend-warning-text").textContent =
+        "Xenith could not connect to its account service. Close this tab and open Start Xenith.bat in the project folder.";
+    } else if (error.status !== 401) {
+      showToast(error.message);
+    }
   }
 }
 
@@ -842,43 +1007,6 @@ async function saveProfilePhoto(file) {
   }
 }
 
-function exportLegacyProfiles() {
-  let saved;
-  try {
-    saved = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-  } catch (error) {
-    showToast("The old browser profile data could not be read.");
-    return;
-  }
-  if (!saved) {
-    showToast("No old browser profiles were found in this browser.");
-    return;
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(saved);
-  } catch (error) {
-    showToast("The old browser profile data is unreadable. It has not been changed.");
-    return;
-  }
-  if (!parsed || typeof parsed.profiles !== "object" || parsed.profiles === null || Array.isArray(parsed.profiles)) {
-    showToast("The old browser profile data has an unexpected format.");
-    return;
-  }
-  const backup = {
-    version: 1,
-    profiles: parsed.profiles,
-    lastIdentifier: window.localStorage.getItem(LAST_PROFILE_IDENTIFIER_KEY),
-  };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "xenith-browser-profile-backup.json";
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast("Profile backup downloaded. Import it after starting the Python server.");
-}
-
 async function importLegacyProfiles(file) {
   if (!file) return;
   try {
@@ -1051,12 +1179,61 @@ document.querySelector("#manage-transfer-pin").addEventListener("click", openPin
 document.querySelectorAll("[data-pin-toggle]").forEach((button) => {
   button.addEventListener("click", () => {
     const input = document.getElementById(button.getAttribute("aria-controls"));
+    if (!input) return;
+    const label = button.dataset.pinLabel
+      || (button.getAttribute("aria-label") || "Show PIN").replace(/^(Show|Hide) /, "");
+    button.dataset.pinLabel = label;
     const visible = input.type === "password";
     input.type = visible ? "text" : "password";
     button.classList.toggle("is-visible", visible);
-    button.setAttribute("aria-label", `${visible ? "Hide" : "Show"} ${button.dataset.pinLabel}`);
+    button.setAttribute("aria-label", `${visible ? "Hide" : "Show"} ${label}`);
     button.setAttribute("aria-pressed", String(visible));
+    if (!button.querySelector("svg")) button.textContent = visible ? "Hide" : "Show";
   });
+});
+
+document.querySelector("#admin-setup-form").addEventListener("submit", (event) => {
+  submitAdminAuthentication(event, true);
+});
+document.querySelector("#admin-login-form").addEventListener("submit", (event) => {
+  submitAdminAuthentication(event, false);
+});
+document.querySelector("#admin-logout").addEventListener("click", async () => {
+  try {
+    await apiRequest("/api/admin/logout", { method: "POST" });
+    selectedAdminCustomer = null;
+    await loadAdminPage();
+  } catch (error) {
+    showToast(error.message);
+  }
+});
+document.querySelector("#admin-close-detail").addEventListener("click", () => {
+  selectedAdminCustomer = null;
+  document.querySelector("#admin-customer-detail").hidden = true;
+});
+document.querySelector("#admin-customer-pin-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!selectedAdminCustomer) return;
+  const pinInput = document.querySelector("#admin-customer-pin");
+  const error = document.querySelector("#admin-customer-pin-error");
+  const submitButton = document.querySelector("#admin-view-transactions");
+  const pin = pinInput.value;
+  pinInput.value = "";
+  error.hidden = true;
+  submitButton.disabled = true;
+  try {
+    const result = await apiRequest(
+      `/api/admin/customers/${encodeURIComponent(selectedAdminCustomer.id)}/transactions`,
+      { method: "POST", body: { pin } },
+    );
+    renderAdminTransactions(result.transactions);
+  } catch (pinError) {
+    error.textContent = pinError.message;
+    error.hidden = false;
+  } finally {
+    submitButton.disabled = false;
+    resetPinVisibility(event.currentTarget);
+  }
 });
 
 document.querySelector("#pin-form").addEventListener("submit", async (event) => {
@@ -1122,7 +1299,6 @@ document.querySelector("#reset-preview").addEventListener("click", async () => {
   }
 });
 
-document.querySelector("#export-local-data").addEventListener("click", exportLegacyProfiles);
 document.querySelector("#import-legacy-button").addEventListener("click", () => {
   document.querySelector("#legacy-import-file").click();
 });
@@ -1175,10 +1351,13 @@ try {
   console.error("Could not load the last Xenith account identifier.", error);
 }
 const requestedScreen = new URLSearchParams(window.location.search).get("screen");
-if (requestedScreen === "login") {
+if (requestedScreen === "admin") {
+  showScreen("admin");
+  loadAdminPage();
+} else if (requestedScreen === "login") {
   setAuthMode("login");
   showScreen("login");
 } else {
   showScreen("home");
 }
-restoreSession();
+if (requestedScreen !== "admin") restoreSession();

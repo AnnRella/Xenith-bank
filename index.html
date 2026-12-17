@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="google- site-verification" content=" googlebb8455dd674444e1.html">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f3f7fa" />
     <meta name="description" content="Explore the Xenith digital banking website prototype." />
@@ -13,7 +14,6 @@
     <div class="prototype-bar"><span></span> WEBSITE PROTOTYPE <b>·</b> No real accounts or money movement</div>
     <div id="backend-warning" class="backend-warning" role="status" hidden>
       <span id="backend-warning-text"></span>
-      <button id="export-local-data" type="button" hidden>Download old browser profile backup</button>
     </div>
     <div id="home-screen">
       <header class="site-header">
@@ -76,7 +76,7 @@
 
         <section class="closing page-width" id="about"><div><span class="eyebrow">YOUR NEXT STEP</span><h2>Take a closer look.</h2><p>Use your email or international phone number and PIN to reopen the same saved profile.</p></div><button class="button button-coral" type="button" data-screen="login" data-auth-mode="register">Explore preview <span>→</span></button></section>
       </main>
-      <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">X</span><span>xenith<span class="brand-suffix">.bank</span></span></a><p>A digital banking product concept. Not a financial institution.</p><div><a href="#features">Features</a><a href="#how">How it works</a><button type="button" data-screen="login" data-auth-mode="register">Preview</button></div><small>© <span data-year></span> Xenith · Prototype only. No real accounts, deposits, or transfers.</small></footer>
+      <footer class="footer"><a class="brand" href="?screen=admin" aria-label="Xenith administrator"><span class="brand-mark">X</span><span>xenith<span class="brand-suffix">.bank</span></span></a><p>A digital banking product concept. Not a financial institution.</p><div><a href="#features">Features</a><a href="#how">How it works</a><button type="button" data-screen="login" data-auth-mode="register">Preview</button></div><small>© <span data-year></span> Xenith · Prototype only. No real accounts, deposits, or transfers.</small></footer>
     </div>
 
     <main id="login-screen" class="login-screen" hidden>
@@ -120,6 +120,71 @@
         </div>
       </section>
       <p class="login-footer">Xenith · Interactive website prototype</p>
+    </main>
+
+    <main id="admin-screen" class="admin-screen" hidden>
+      <header class="admin-header">
+        <a class="brand" href="?screen=home"><span class="brand-mark">X</span><span>xenith<span class="brand-suffix">.bank</span></span></a>
+        <span class="admin-badge">SECURE ADMINISTRATION</span>
+      </header>
+      <section id="admin-access" class="admin-access panel">
+        <span class="eyebrow">XENITH PREVIEW</span>
+        <h1 id="admin-access-title">Administrator access</h1>
+        <p id="admin-access-description">Administrator tools require a strong password.</p>
+        <form id="admin-setup-form" class="admin-form" hidden>
+          <label for="admin-setup-password">Create an admin password (12+ characters)</label>
+          <input id="admin-setup-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required />
+          <label for="admin-setup-confirm">Confirm admin password</label>
+          <input id="admin-setup-confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required />
+          <div id="admin-setup-token-field" hidden>
+            <label for="admin-setup-token">One-time setup token</label>
+            <input id="admin-setup-token" type="password" maxlength="128" autocomplete="off" />
+          </div>
+          <p class="admin-note">The password is saved only as a salted hash.</p>
+          <p id="admin-setup-error" class="profile-error" role="alert" hidden></p>
+          <button class="button button-dark button-wide" type="submit">Create admin account</button>
+        </form>
+        <form id="admin-login-form" class="admin-form" hidden>
+          <label for="admin-login-password">Admin password</label>
+          <input id="admin-login-password" type="password" minlength="1" maxlength="128" autocomplete="current-password" required />
+          <p id="admin-login-error" class="profile-error" role="alert" hidden></p>
+          <button class="button button-dark button-wide" type="submit">Sign in</button>
+        </form>
+      </section>
+      <section id="admin-dashboard" class="admin-dashboard" hidden>
+        <div class="admin-heading">
+          <div><span class="eyebrow">READ-ONLY ACCESS</span><h1>Customer directory</h1><p>Registration details are shown here. Each customer’s activity requires that customer’s account PIN.</p></div>
+          <button id="admin-logout" class="button button-outline" type="button">Sign out</button>
+        </div>
+        <div class="panel admin-customer-panel">
+          <div class="admin-table-wrap">
+            <table class="admin-customer-table">
+              <thead><tr><th>NAME</th><th>EMAIL</th><th>PHONE</th><th>DATE OF BIRTH</th><th>ACCOUNT</th><th>BALANCE</th><th>REGISTERED</th><th></th></tr></thead>
+              <tbody id="admin-customers"></tbody>
+            </table>
+          </div>
+          <p id="admin-empty" class="admin-empty" hidden>No customer accounts have registered yet.</p>
+        </div>
+        <section id="admin-customer-detail" class="panel admin-detail" hidden>
+          <div class="admin-detail-heading">
+            <div><span class="eyebrow">CUSTOMER ACTIVITY</span><h2 id="admin-customer-name"></h2><p id="admin-customer-account"></p></div>
+            <button id="admin-close-detail" class="button button-outline" type="button">Back to customers</button>
+          </div>
+          <form id="admin-customer-pin-form" class="admin-pin-form">
+            <label for="admin-customer-pin">Customer account PIN</label>
+            <div class="admin-pin-entry"><input id="admin-customer-pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required /><button class="pin-visibility" type="button" data-pin-toggle aria-controls="admin-customer-pin" aria-label="Show customer PIN" aria-pressed="false">Show</button></div>
+            <p class="admin-note">The PIN is checked without being saved or displayed. Admins cannot change customer accounts or transactions.</p>
+            <p id="admin-customer-pin-error" class="profile-error" role="alert" hidden></p>
+            <button id="admin-view-transactions" class="button button-dark" type="submit">View transactions</button>
+          </form>
+          <div id="admin-transaction-results" class="admin-transaction-results" hidden>
+            <h3>Transactions</h3>
+            <div class="admin-table-wrap"><table class="admin-transaction-table"><thead><tr><th>TYPE</th><th>DESCRIPTION</th><th>DATE</th><th>REFERENCE</th><th>AMOUNT</th></tr></thead><tbody id="admin-transactions"></tbody></table></div>
+            <p id="admin-transactions-empty" class="admin-empty" hidden>No transactions for this customer.</p>
+          </div>
+        </section>
+      </section>
+      <p class="admin-footer">Xenith preview · Local prototype only. No real bank data or money movement.</p>
     </main>
 
     <div id="dashboard-screen" class="dashboard-screen" hidden>

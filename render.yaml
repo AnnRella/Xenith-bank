@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: xenith-bank-preview
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: XENITH_REQUIRE_DATABASE_URL
+        value: "1"
+      - key: XENITH_COOKIE_SECURE
+        value: "1"
+      - key: XENITH_ADMIN_REMOTE
+        value: "1"
+      - key: XENITH_ADMIN_SETUP_TOKEN
+        generateValue: true
